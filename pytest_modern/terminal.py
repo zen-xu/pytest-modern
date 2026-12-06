@@ -88,6 +88,9 @@ class ModernTerminalReporter:
             force_terminal=True,
             width=console_width(),
             color_system="auto" if not self.no_color else None,
+            # rich's legacy Windows renderer, used for pipes such as under tox, flushes
+            # after every segment, and trim_io_space strips the padding at each flush
+            legacy_windows=None if sys.stdout.isatty() else False,
         )
         self.console.file = trim_io_space(self.console.file)
 

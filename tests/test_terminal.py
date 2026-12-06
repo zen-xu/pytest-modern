@@ -1,6 +1,12 @@
 from __future__ import annotations
 
+import io
+import sys
+
 import pytest
+import rich.console
+
+from pytest_modern import terminal
 
 
 pytest_plugins = ["pytester"]
@@ -58,3 +64,36 @@ def test_passing_subtests_at_verbosity_zero(
     assert "AssertionError: 1 != 0" in out
     result.stdout.fnmatch_lines(["*3 passed, 1 failed*"])
     assert result.ret == pytest.ExitCode.TESTS_FAILED
+
+
+class _Stdout(io.StringIO):
+    def __init__(self, tty: bool):
+        super().__init__()
+        self.tty = tty
+
+    def isatty(self) -> bool:
+        return self.tty
+
+
+def test_reporter_console_legacy_windows(
+    monkeypatch: pytest.MonkeyPatch, pytestconfig: pytest.Config
+) -> None:
+    """
+    Test Scope:
+        The reporter console disables rich's legacy Windows mode for a pipe and
+        leaves it to rich's detection for a terminal.
+    Preconditions:
+        stdout is a pipe while rich detects a legacy Windows console (as on
+        Windows under tox), a tty while it detects one, and a tty while it
+        does not.
+    Events:
+        Create a ModernTerminalReporter in each of these cases.
+    Evaluate:
+        Its console has legacy_windows disabled for the pipe and, for the tty,
+        enabled when rich detects a legacy console and disabled when not.
+    """
+    for tty, detected in ((False, True), (True, True), (True, False)):
+        monkeypatch.setattr(rich.console, "detect_legacy_windows", lambda d=detected: d)
+        monkeypatch.setattr(sys, "stdout", _Stdout(tty))
+        reporter = terminal.ModernTerminalReporter(pytestconfig)
+        assert reporter.console.legacy_windows is (tty and detected)
