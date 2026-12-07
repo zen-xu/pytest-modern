@@ -1,6 +1,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Existing release tag to publish
+        required: true
+        type: string
   push:
     tags:
       - "*.*.*"
@@ -14,11 +20,13 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version-file: .python-version
+          python-version: "3.11"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
