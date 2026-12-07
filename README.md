@@ -13,6 +13,11 @@ This plugin incorporates ideas from the implementation of [pytest-rich](https://
 With the plugin installed, it currently outputs this:
 <a href="https://asciinema.org/a/728361" target="_blank"><img src="https://asciinema.org/a/728361.svg" /></a>
 
+## Requirements
+
+Python 3.10 or newer and pytest 8 or newer. Python 3.9 is no longer supported
+starting with version 0.8.0.
+
 ## Output width
 
 On a terminal the output is sized to fit it. When there is no terminal to
