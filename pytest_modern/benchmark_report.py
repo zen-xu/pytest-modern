@@ -7,6 +7,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 import rich.box
+import rich.markup
 import rich.style
 
 from rich.table import Table
@@ -91,7 +92,7 @@ class BenchmarkReport:
             table = Table(
                 title=None
                 if group_name is None
-                else f"[yellow]benchmark: {group_name}[/]",
+                else f"[yellow]benchmark: {rich.markup.escape(group_name)}[/]",
                 box=rich.box.SIMPLE,
                 padding=(0, 2),
             )
@@ -177,7 +178,11 @@ class BenchmarkReport:
             )
 
             for group_name, (base_name, ratios) in compares.items():
-                table.add_row(group_name, f"[blue]{base_name}[/]", "[green]1[/]x")
+                table.add_row(
+                    Text(group_name), Text(base_name, style="blue"), "[green]1[/]x"
+                )
                 for other_name, ratio in ratios:
-                    table.add_row("", f"[blue]{other_name}[/]", f"[red]{ratio:.2f}[/]x")
+                    table.add_row(
+                        "", Text(other_name, style="blue"), f"[red]{ratio:.2f}[/]x"
+                    )
             yield table

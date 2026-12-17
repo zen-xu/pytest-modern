@@ -184,7 +184,7 @@ class ModernTerminalReporter:
 
             def add_to_tree(rich_tree: Tree, trie_node):
                 for node, subtree in trie_node.items():
-                    branch = rich_tree.add(node)
+                    branch = rich_tree.add(rich.text.Text(node))
                     add_to_tree(branch, subtree)
 
             trie = build_trie([item.listchain()[1:] for item in session.items])
@@ -319,16 +319,22 @@ class ModernTerminalReporter:
 
             if report.capstdout:
                 self.console.print(
-                    rich.padding.Padding(report.capstdout, pad=(0, 0, 0, 2))
+                    rich.padding.Padding(
+                        rich.text.Text(report.capstdout), pad=(0, 0, 0, 2)
+                    )
                 )
             self.console.print("[red bold]stderr ───[/]")
             if report.capstderr:
                 self.console.print(
-                    rich.padding.Padding(report.capstderr, pad=(0, 0, 0, 2))
+                    rich.padding.Padding(
+                        rich.text.Text(report.capstderr), pad=(0, 0, 0, 2)
+                    )
                 )
             if isinstance(report.longrepr, str):
                 self.console.print(
-                    rich.padding.Padding(report.longrepr, pad=(0, 0, 0, 2))
+                    rich.padding.Padding(
+                        rich.text.Text(report.longrepr), pad=(0, 0, 0, 2)
+                    )
                 )
             else:
                 assert isinstance(report.longrepr, ExceptionChainRepr)
@@ -441,7 +447,7 @@ class ModernTerminalReporter:
             )
 
     def pytest_internalerror(self, excrepr: ExceptionRepr) -> bool:
-        highlighter = ReprHighlighter() if not self.no_syntax else lambda x: x
+        highlighter = ReprHighlighter() if not self.no_syntax else rich.text.Text
         for line in str(excrepr).splitlines():
             self.console.print("[red bold]INTERNALERROR>[/]", highlighter(line))
         return True

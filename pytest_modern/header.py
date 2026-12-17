@@ -9,6 +9,8 @@ from _pytest.main import Session
 from _pytest.terminal import _plugin_nameversions
 from rich.columns import Columns
 from rich.console import Group
+from rich.markup import escape
+from rich.text import Text
 
 
 def generate_header_group(session: Session) -> Group:
@@ -39,7 +41,9 @@ def _generate_sysinfo_col() -> Columns:
 
 
 def _generate_root_col(session: Session) -> Columns:
-    return Columns([f"root [magenta][bold]{session.config.rootpath}"])
+    return Columns(
+        [Text.assemble("root ", (str(session.config.rootpath), "magenta bold"))]
+    )
 
 
 def _generate_inifile_col(session: Session) -> Columns:
@@ -48,7 +52,7 @@ def _generate_inifile_col(session: Session) -> Columns:
         # The config file may live outside the rootdir (e.g. -c, --rootdir).
         with suppress(ValueError):
             inifile = inifile.relative_to(session.config.rootpath)
-        return Columns([f"configfile [magenta][bold]{inifile}"])
+        return Columns([f"configfile [magenta][bold]{escape(str(inifile))}"])
     else:
         return Columns([])
 
